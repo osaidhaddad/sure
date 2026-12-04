@@ -313,3 +313,8 @@ gold and silver prices. With the Shafi'i rules the hospital bill breaks the
 hawl; with the Hanafi rules the hawl completes and zakat is due. Editing the
 bill in the transactions list changes the report after the account re-syncs.
 `bin/rails "zakat:clear_demo[user@example.com]"` removes it.
+
+On a fresh development database (for example a GitHub Codespace on this
+branch), `bin/setup`, then `bin/rails zakat:demo_setup`, then `bin/dev`
+gives a running app with the demo login `user@example.com` / `Password1!`
+and the zakat demo loaded.

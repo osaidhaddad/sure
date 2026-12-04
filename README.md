@@ -49,6 +49,10 @@ Sure is a fully working personal finance app that can be [self hosted with Docke
 Sure can be accessed from a browser, the macOS desktop app, the mobile app, API
 clients, and LLM agents. See [Sure Clients](docs/clients.md) for an overview.
 
+## Zakat
+
+This branch adds a Zakat feature: the zakat due on the wealth you track, followed day by day through the lunar year, with the rule and source behind every figure and presets for the Hanafi, Maliki, Shafi'i and Hanbali schools and the AAOIFI standard. See [Zakat](docs/zakat.md) for the rules, sources, assumptions and limits.
+
 ## Forking and Attribution
 
 This repo is a community fork of the archived Maybe Finance repo.
