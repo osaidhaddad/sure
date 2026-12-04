@@ -61,7 +61,7 @@ module ZakatHelper
   def zakat_percent(ratio)
     return "—" if ratio.nil?
 
-    number_to_percentage(ratio.to_d * 100, precision: 0, strip_insignificant_zeros: true)
+    number_to_percentage(ratio.to_d * 100, precision: 3, strip_insignificant_zeros: true)
   end
 
   def zakat_hawl_progress(hawl, as_of)
@@ -69,6 +69,13 @@ module ZakatHelper
     return 0 if total <= 0
 
     (((as_of - hawl.start_on).to_i.clamp(0, total) * 100.0) / total).round
+  end
+
+  # Under the strict rule the projection is taken on the lowest balance of
+  # the hawl, not on today's balance, so the hint says which.
+  def zakat_projected_hint(profile)
+    strict = profile.hawl_mode == "continuous" && profile.acquisition_mode == "strict"
+    t(strict ? "zakat.show.projected_hint_strict" : "zakat.show.projected_hint", rate: zakat_percent(profile.rate))
   end
 
   def zakat_warning_text(key, account_name)

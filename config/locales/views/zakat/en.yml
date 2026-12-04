@@ -211,6 +211,7 @@ en:
       due_now_hint: From completed hawls not yet recorded as paid
       projected: If your hawl completed today
       projected_hint: "%{rate} of what you hold now"
+      projected_hint_strict: "%{rate} of the lowest balance held since the hawl began"
       wealth: Zakatable wealth today
       nisab: "Nisab today: %{amount}"
       nisab_unknown: Nisab unknown until prices are added

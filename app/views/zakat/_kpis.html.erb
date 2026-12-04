@@ -9,7 +9,7 @@
     <% else %>
       <p class="text-xs font-medium uppercase tracking-wide text-secondary"><%= t("zakat.show.projected") %></p>
       <p class="text-3xl font-medium text-primary tabular-nums mt-2 privacy-sensitive" data-testid="zakat-projected-amount"><%= zakat_money(report.projected_zakat, currency) %></p>
-      <p class="text-xs text-secondary mt-1"><%= t("zakat.show.projected_hint", rate: zakat_percent(@profile.rate)) %></p>
+      <p class="text-xs text-secondary mt-1"><%= zakat_projected_hint(@profile) %></p>
     <% end %>
   </div>
 
