@@ -1,6 +1,8 @@
 module ZakatHelper
   STATUS_VARIANTS = { due: :warning, in_hawl: :info, below_nisab: :success, needs_metal_price: :error }.freeze
 
+  # Desktop only, like Portfolio: the report is a wide page of tables and the
+  # mobile bar has no room for another entry.
   def zakat_nav_item
     {
       name: t("zakat.nav"),
