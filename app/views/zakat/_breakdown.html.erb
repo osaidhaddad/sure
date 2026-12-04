@@ -1,0 +1,72 @@
+<%# Today's working, one row per account. Each row opens to the rule that
+    produced its figure and the sources for that rule. %>
+<section class="bg-container rounded-xl shadow-border-xs p-5 space-y-4" data-testid="zakat-breakdown">
+  <div>
+    <h2 class="font-medium text-primary"><%= t("zakat.show.breakdown_title") %></h2>
+    <p class="text-sm text-secondary"><%= t("zakat.show.breakdown_hint") %></p>
+  </div>
+
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="text-xs uppercase text-secondary text-start border-b border-primary">
+          <th class="py-2 pe-3 font-medium text-start"><%= t("zakat.show.col_account") %></th>
+          <th class="py-2 pe-3 font-medium text-start"><%= t("zakat.show.col_treatment") %></th>
+          <th class="py-2 pe-3 font-medium text-end"><%= t("zakat.show.col_value") %></th>
+          <th class="py-2 pe-3 font-medium text-end"><%= t("zakat.show.col_counted") %></th>
+          <th class="py-2 font-medium text-end"><%= t("zakat.show.col_zakatable") %></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-subdued">
+        <% report.assets_today.each do |item| %>
+          <tr data-testid="zakat-item-<%= item.holding_id %>">
+            <td class="py-3 pe-3 align-top">
+              <p class="text-primary font-medium"><%= item.name %></p>
+              <%= render DS::Disclosure.new(title: t("zakat.show.why"), align: "left", variant: :bare, body_class: "mt-1") do %>
+                <p class="text-xs text-secondary"><%= zakat_rule_text(item.rule) %></p>
+                <% if item.sources.any? %>
+                  <p class="text-xs text-secondary mt-1">
+                    <%= t("zakat.show.sources") %>:
+                    <%= safe_join(zakat_sources(item.sources).map { |source| link_to(source[:title], source[:url], target: "_blank", rel: "noopener", class: "underline") }, " · ") %>
+                  </p>
+                <% end %>
+              <% end %>
+            </td>
+            <td class="py-3 pe-3 align-top text-secondary"><%= zakat_category_label(item.category) %></td>
+            <td class="py-3 pe-3 align-top text-end tabular-nums privacy-sensitive"><%= item.value ? zakat_money(item.value, report.currency) : "—" %></td>
+            <td class="py-3 pe-3 align-top text-end tabular-nums"><%= zakat_percent(item.ratio) %></td>
+            <td class="py-3 align-top text-end tabular-nums text-primary font-medium privacy-sensitive"><%= zakat_money(item.zakatable, report.currency) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+
+  <% if report.debts_today.any? %>
+    <div class="overflow-x-auto">
+      <h3 class="text-sm font-medium text-primary mb-2"><%= t("zakat.show.deductions_title") %></h3>
+      <table class="w-full text-sm">
+        <tbody class="divide-y divide-subdued">
+          <% report.debts_today.each do |item| %>
+            <tr data-testid="zakat-debt-<%= item.holding_id %>">
+              <td class="py-3 pe-3 align-top">
+                <p class="text-primary font-medium"><%= item.name %></p>
+                <p class="text-xs text-secondary"><%= zakat_rule_text(item.rule) %></p>
+              </td>
+              <td class="py-3 pe-3 align-top text-end tabular-nums privacy-sensitive"><%= item.value ? zakat_money(item.value, report.currency) : "—" %></td>
+              <td class="py-3 align-top text-end tabular-nums text-destructive privacy-sensitive">−<%= zakat_money(item.deduction, report.currency) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+      <% if @profile.debt_policy == "cash_only" && report.today.deduction < report.debts_today.sum(&:deduction) %>
+        <p class="text-xs text-secondary mt-2"><%= zakat_rule_text(:debts_cash_only) %></p>
+      <% end %>
+    </div>
+  <% end %>
+
+  <div class="flex items-center justify-between border-t border-primary pt-3">
+    <p class="font-medium text-primary"><%= t("zakat.show.net_wealth") %></p>
+    <p class="font-medium text-primary tabular-nums privacy-sensitive" data-testid="zakat-net-wealth"><%= zakat_money(report.wealth_today, report.currency) %></p>
+  </div>
+</section>

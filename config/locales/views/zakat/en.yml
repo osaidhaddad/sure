@@ -1,0 +1,295 @@
+---
+en:
+  zakat:
+    nav: Zakat
+    disclaimer: This is an estimate based on the settings you chose and the records in Sure. It is not a fatwa; ask a scholar you trust about your own situation.
+    hijri_months:
+      m1: Muharram
+      m2: Safar
+      m3: Rabi al-Awwal
+      m4: Rabi al-Thani
+      m5: Jumada al-Ula
+      m6: Jumada al-Akhirah
+      m7: Rajab
+      m8: Shaban
+      m9: Ramadan
+      m10: Shawwal
+      m11: Dhu al-Qadah
+      m12: Dhu al-Hijjah
+    pools:
+      all: All zakatable wealth
+      money: Money and other assets
+      gold: Gold
+      silver: Silver
+    presets:
+      hanafi:
+        name: Hanafi
+        summary: Worn jewellery is zakatable. Only the first and last day of the hawl must reach the nisab. Money acquired during the year joins the hawl already running.
+      maliki:
+        name: Maliki
+        summary: Worn jewellery is exempt. Debts reduce only cash, gold and silver. A trader who waits for a better price pays for one year when the stock is sold.
+      shafii:
+        name: Shafi'i
+        summary: Worn jewellery is exempt. Debts are not deducted. Gold and silver are not combined to reach the nisab. Each acquisition completes its own year.
+      hanbali:
+        name: Hanbali
+        summary: Worn jewellery is exempt. Debts are deducted. Wealth must stay above the nisab all year, and each acquisition completes its own year.
+      aaoifi:
+        name: Contemporary (AAOIFI)
+        summary: The standard used by Islamic financial institutions. Nisab measured by 85 g of gold, only the next 12 months of a long-term loan are deducted, everything held on the anniversary is zakated.
+      custom:
+        name: Custom
+        summary: Your own combination of the settings below.
+    categories:
+      cash:
+        label: Cash and bank balance
+        hint: Counted in full.
+      gold:
+        label: Gold (bullion, coins, investment)
+        hint: Counted by weight and purity when you enter them, otherwise by the account value.
+      silver:
+        label: Silver
+        hint: Counted by weight when you enter it, otherwise by the account value.
+      jewelry:
+        label: Gold jewellery you wear
+        hint: Zakatable or exempt depending on the school you follow.
+      trade_goods:
+        label: Goods held for sale
+        hint: Valued at market price on the anniversary.
+      shares_trading:
+        label: Shares bought to resell
+        hint: Counted at full market value.
+      shares_long_term:
+        label: Shares held long term
+        hint: Only the share of company assets that is zakatable counts; 25% when you do not know it.
+      crypto:
+        label: Cryptocurrency
+        hint: Counted at full market value.
+      receivable_strong:
+        label: Money owed to you, expected back
+        hint: Counted every year or only once received, depending on the school.
+      receivable_weak:
+        label: Money owed to you, doubtful
+        hint: Not counted until you receive it.
+      retirement_locked:
+        label: Pension you cannot withdraw
+        hint: Not counted until you can take it.
+      retirement_accessible:
+        label: Pension you can withdraw
+        hint: Counted; set a percentage to net out tax or penalties.
+      personal_use:
+        label: For personal use (home, car)
+        hint: Not zakatable.
+      rental_property:
+        label: Rental property
+        hint: The property is not zakatable; the rent counts once it is in your accounts.
+      excluded:
+        label: Not counted
+        hint: Left out of the calculation.
+      debt_short:
+        label: Debt due now (card, short loan)
+        hint: Deducted according to the debt rule of your school.
+      debt_long:
+        label: Long-term loan (mortgage, student loan)
+        hint: Usually only the coming instalments are deducted. Enter the monthly instalment.
+    options:
+      nisab_basis:
+        gold: Gold (85 g)
+        silver: Silver (595 g)
+        lower: Whichever is lower (better for the poor)
+      year_type:
+        lunar: Lunar (Hijri) year at 2.5%
+        solar: Gregorian year at 2.577%
+      hawl_mode:
+        continuous: Nisab held every day of the year
+        endpoints: Nisab at the start and end of the year only
+      acquisition_mode:
+        anniversary: Zakat everything held on the anniversary
+        strict: Only what was held for the whole year
+      jewelry_zakatable:
+        "true": Worn jewellery is zakatable
+        "false": Worn jewellery is exempt
+      combine_gold_silver:
+        "true": Gold, silver and money are added together
+        "false": Gold and silver each need their own nisab
+      debt_policy:
+        all: Deduct all debts
+        cash_only: Deduct debts from cash, gold and silver only
+        twelve_months: Deduct debts due now and 12 months of long-term loans
+        due_only: Deduct debts due now and one instalment of long-term loans
+        none: Do not deduct debts
+      receivables_policy:
+        annual: Count money owed to me every year
+        on_receipt: Count money owed to me when I receive it
+      hoarded_trade_policy:
+        annual: Value stock every year
+        on_sale: Waiting trader pays once, when stock is sold
+      minors_exempt:
+        "true": No zakat on a minor's money
+        "false": A minor's money is zakatable
+    fields:
+      currency: Report currency
+      nisab_basis: Nisab for money
+      nisab_gold_grams: Gold nisab (grams)
+      nisab_silver_grams: Silver nisab (grams)
+      year_type: Year
+      hawl_mode: Holding the nisab during the year
+      acquisition_mode: Money received during the year
+      jewelry_zakatable: Worn jewellery
+      combine_gold_silver: Combining gold and silver
+      debt_policy: Your debts
+      receivables_policy: Money owed to you
+      hoarded_trade_policy: Goods a trader holds until prices rise
+      minors_exempt: Accounts held for a child
+    rules:
+      cash: Cash is zakatable in full; paper money takes the rulings of gold and silver.
+      metal: Gold and silver are zakatable by pure weight at the day's price.
+      jewelry_zakatable: Your school counts worn jewellery, so it is valued by weight like other gold.
+      jewelry_exempt: Your school exempts jewellery worn in a usual amount.
+      trade_annual: Goods for sale are valued at market price each year.
+      trade_on_sale: A trader waiting for a better price pays once, for one year, when the goods are sold.
+      shares_trading: Shares bought to resell are trade goods, zakatable at market value.
+      shares_long_term: Long-term shares carry zakat on the company's zakatable assets; the percentage shown estimates that share.
+      crypto: Digital currencies are treated as money and counted at market value.
+      receivable_annual: A debt owed to you by someone able to pay is counted every year.
+      receivable_on_receipt: A debt owed to you is zakated when you receive it, not before.
+      receivable_weak: A debt that may not be repaid is not counted until it is received.
+      retirement_locked: Money you cannot yet withdraw is not fully owned, so it is not counted.
+      retirement_accessible: Money you can withdraw is counted.
+      personal_use: Things kept for personal use are not zakatable.
+      rental_property: Rental property is not zakatable; the rent counts once received.
+      minor_exempt: Your school does not require zakat on a minor's money.
+      excluded: You chose to leave this account out.
+      debts_short: A debt due now is deducted in full.
+      debts_twelve_months: Only the instalments of the next 12 months are deducted.
+      debts_due_only: Only the instalment due now is deducted.
+      debts_all: Your school deducts all debts.
+      debts_cash_only: Your school deducts debts from cash, gold and silver only.
+      debts_not_deducted: Your school does not deduct debts from zakatable wealth.
+    warnings:
+      exchange_rate_missing: No exchange rate is stored for %{account}, so it is left out.
+      metal_price_missing: Add today's gold and silver prices so the nisab can be calculated.
+      metal_weight_missing: Enter the weight of %{account} to value it as gold.
+      installment_missing: Enter the monthly instalment of %{account}; until then none of it is deducted.
+      history_starts_late: Your records start less than a year ago, so the first hawl is measured from the first record.
+    statuses:
+      due: Zakat is due
+      in_hawl: Your hawl is running
+      below_nisab: Below the nisab
+      needs_metal_price: Gold and silver prices needed
+    status_messages:
+      due: A hawl has completed and part of its zakat has not been recorded as paid.
+      in_hawl: Your wealth has stayed at or above the nisab since the hawl began.
+      below_nisab: Your zakatable wealth is below the nisab, so no hawl is running.
+      needs_metal_price: The nisab is a weight of gold or silver. Enter their prices to calculate it.
+    flash:
+      setup_first: Set up zakat first.
+      profile_created: Zakat set up. Check how each account counts.
+      profile_updated: Zakat settings saved.
+      preset_applied: "%{preset} rules applied."
+      price_saved: Price saved.
+      price_removed: Price removed.
+      prices_fetched: Gold and silver prices updated.
+      prices_unavailable: Your price provider has no gold or silver quote. Enter the prices by hand.
+      payment_recorded: Payment recorded.
+      payment_removed: Payment removed.
+    onboarding:
+      title: Zakat
+      subtitle: See the zakat due on the wealth you track in Sure, with the rule behind every figure.
+      choose: Choose the school you follow
+      choose_hint: You can change any individual rule afterwards.
+      use: Use these rules
+      how_title: How it works
+      how_1: Sure already keeps the balance of each account for every day, so the hawl is followed day by day.
+      how_2: The nisab is a weight of gold or silver, valued at that day's price.
+      how_3: Editing or importing past records recalculates everything automatically.
+    show:
+      title: Zakat
+      subtitle: Calculated from your accounts with the %{preset} rules.
+      settings: Settings
+      due_now: Due now
+      due_now_hint: From completed hawls not yet recorded as paid
+      projected: If your hawl completed today
+      projected_hint: "%{rate} of what you hold now"
+      wealth: Zakatable wealth today
+      nisab: "Nisab today: %{amount}"
+      nisab_unknown: Nisab unknown until prices are added
+      hawl: Current hawl
+      hawl_none: No hawl is running
+      hawl_started: Started
+      hawl_ends: Completes
+      days_left:
+        one: "%{count} day left"
+        other: "%{count} days left"
+      breakdown_title: How today's figure is worked out
+      breakdown_hint: Every account you own, how much of it counts and why.
+      deductions_title: Debts deducted
+      col_account: Account
+      col_treatment: Treatment
+      col_value: Value
+      col_counted: Counted
+      col_zakatable: Zakatable
+      col_deducted: Deducted
+      why: Why
+      sources: Sources
+      net_wealth: Net zakatable wealth
+      rules_title: Rules applied
+      history_title: Hawl history
+      history_empty: No hawl has started in the period covered by your records.
+      event_started: Hawl started
+      event_broken: Hawl broken, wealth fell below the nisab
+      event_completed: Hawl completed
+      event_lapsed: Year ended below the nisab, nothing due
+      due_title: Zakat due by hawl
+      col_hawl_end: Hawl completed
+      col_due: Due
+      col_paid: Paid
+      col_outstanding: Outstanding
+      settled: Settled
+      record_payment: Record payment
+      payments_title: Payments recorded
+      remove: Remove
+      monthly_title: Month by month
+      monthly_hint: Zakatable wealth at each month end, and what to put aside that month to have the year's zakat ready. An estimate.
+      col_month: Month end
+      col_wealth: Zakatable wealth
+      col_nisab: Nisab
+      col_set_aside: Put aside
+      below: below nisab
+      pool: "Pool: %{pool}"
+      data_from: "Records used from %{date}."
+    profiles:
+      edit:
+        title: Zakat settings
+        presets_title: School
+        presets_hint: Applying a school replaces the rules below with its positions. You can then change any of them.
+        current: In use
+        apply: Apply
+        rules_title: Rules
+        accounts_title: Your accounts
+        accounts_hint: Only accounts you own are included; zakat on a shared account is due from its owner. Guessed from the account type until you save.
+        inferred: Guessed
+        col_category: Counts as
+        col_share: Your share (%)
+        col_ratio: Counted (%)
+        col_grams: Weight (g)
+        col_karat: Karat
+        col_installment: Monthly instalment
+        col_trader: Trader
+        col_minor: For a child
+        trader_none: "—"
+        trader_managing: Sells continuously
+        trader_hoarding: Waits for a price
+        no_accounts: You do not own any accounts yet.
+        save: Save settings
+        prices_title: Gold and silver prices
+        prices_hint: Price per gram of pure metal in %{currency}. The latest price on or before each day is used.
+        fetch: Fetch today's prices
+        add_price: Add price
+        metal: Metal
+        date: Date
+        price_per_gram: Price per gram
+        gold: Gold
+        silver: Silver
+        no_prices: No prices yet.
+        remove: Remove

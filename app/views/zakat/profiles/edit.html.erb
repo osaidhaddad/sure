@@ -1,0 +1,160 @@
+<% profile = @profile %>
+<div class="@container space-y-6 pb-6 lg:pb-12" data-testid="zakat-settings">
+  <header>
+    <h1 class="text-2xl font-semibold text-primary"><%= t("zakat.profiles.edit.title") %></h1>
+    <p class="text-xs text-secondary mt-1"><%= t("zakat.disclaimer") %></p>
+  </header>
+
+  <section class="space-y-3">
+    <div>
+      <h2 class="text-lg font-medium text-primary"><%= t("zakat.profiles.edit.presets_title") %></h2>
+      <p class="text-sm text-secondary"><%= t("zakat.profiles.edit.presets_hint") %></p>
+    </div>
+    <div class="grid grid-cols-1 @2xl:grid-cols-2 @5xl:grid-cols-3 gap-3">
+      <% ZakatProfile::PRESET_NAMES.each do |preset| %>
+        <% active = profile.preset == preset %>
+        <div class="bg-container rounded-xl p-4 flex flex-col gap-2 <%= active ? "border-2 border-primary" : "shadow-border-xs" %>" data-testid="zakat-preset-card-<%= preset %>">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-medium text-primary"><%= t("zakat.presets.#{preset}.name") %></h3>
+            <% if active %>
+              <%= render DS::Pill.new(label: t("zakat.profiles.edit.current"), tone: :green) %>
+            <% end %>
+          </div>
+          <p class="text-xs text-secondary grow"><%= t("zakat.presets.#{preset}.summary") %></p>
+          <% unless active %>
+            <%= render DS::Button.new(text: t("zakat.profiles.edit.apply"), variant: :outline, size: :sm,
+                  href: apply_preset_zakat_profile_path(preset: preset), method: :patch) %>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  </section>
+
+  <%= styled_form_with model: profile, url: zakat_profile_path, method: :patch, class: "space-y-6", data: { testid: "zakat-settings-form" } do |f| %>
+    <% if profile.errors.any? %>
+      <%= render DS::Alert.new(message: profile.errors.full_messages.to_sentence, variant: :error) %>
+    <% end %>
+
+    <section class="bg-container rounded-xl shadow-border-xs p-5 space-y-4">
+      <h2 class="font-medium text-primary"><%= t("zakat.profiles.edit.rules_title") %></h2>
+      <div class="grid grid-cols-1 @2xl:grid-cols-2 gap-4">
+        <%= f.select :currency, ([ Current.family.primary_currency_code, profile.currency ] + @accounts.map(&:currency)).compact.uniq, { label: t("zakat.fields.currency") } %>
+        <%= f.select :year_type, zakat_options_for(:year_type, ZakatProfile::YEAR_TYPES), { label: t("zakat.fields.year_type") } %>
+        <%= f.select :nisab_basis, zakat_options_for(:nisab_basis, ZakatProfile::NISAB_BASES), { label: t("zakat.fields.nisab_basis") } %>
+        <div class="grid grid-cols-2 gap-3">
+          <%= f.number_field :nisab_gold_grams, label: t("zakat.fields.nisab_gold_grams"), step: "0.01", min: "1" %>
+          <%= f.number_field :nisab_silver_grams, label: t("zakat.fields.nisab_silver_grams"), step: "0.01", min: "1" %>
+        </div>
+        <%= f.select :hawl_mode, zakat_options_for(:hawl_mode, ZakatProfile::HAWL_MODES), { label: t("zakat.fields.hawl_mode") } %>
+        <%= f.select :acquisition_mode, zakat_options_for(:acquisition_mode, ZakatProfile::ACQUISITION_MODES), { label: t("zakat.fields.acquisition_mode") } %>
+        <%= f.select :jewelry_zakatable, zakat_options_for(:jewelry_zakatable, %w[true false]), { label: t("zakat.fields.jewelry_zakatable") } %>
+        <%= f.select :combine_gold_silver, zakat_options_for(:combine_gold_silver, %w[true false]), { label: t("zakat.fields.combine_gold_silver") } %>
+        <%= f.select :debt_policy, zakat_options_for(:debt_policy, ZakatProfile::DEBT_POLICIES), { label: t("zakat.fields.debt_policy") } %>
+        <%= f.select :receivables_policy, zakat_options_for(:receivables_policy, ZakatProfile::RECEIVABLES_POLICIES), { label: t("zakat.fields.receivables_policy") } %>
+        <%= f.select :hoarded_trade_policy, zakat_options_for(:hoarded_trade_policy, ZakatProfile::HOARDED_TRADE_POLICIES), { label: t("zakat.fields.hoarded_trade_policy") } %>
+        <%= f.select :minors_exempt, zakat_options_for(:minors_exempt, %w[true false]), { label: t("zakat.fields.minors_exempt") } %>
+      </div>
+    </section>
+
+    <section class="bg-container rounded-xl shadow-border-xs p-5 space-y-4">
+      <div>
+        <h2 class="font-medium text-primary"><%= t("zakat.profiles.edit.accounts_title") %></h2>
+        <p class="text-sm text-secondary"><%= t("zakat.profiles.edit.accounts_hint") %></p>
+      </div>
+
+      <% if @accounts.empty? %>
+        <p class="text-sm text-secondary"><%= t("zakat.profiles.edit.no_accounts") %></p>
+      <% else %>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="text-xs uppercase text-secondary border-b border-primary">
+                <th class="py-2 pe-3 font-medium text-start"><%= t("zakat.show.col_account") %></th>
+                <th class="py-2 pe-3 font-medium text-start"><%= t("zakat.profiles.edit.col_category") %></th>
+                <th class="py-2 pe-3 font-medium text-start"><%= t("zakat.profiles.edit.col_share") %></th>
+                <th class="py-2 pe-3 font-medium text-start"><%= t("zakat.profiles.edit.col_ratio") %></th>
+                <th class="py-2 pe-3 font-medium text-start"><%= t("zakat.profiles.edit.col_grams") %></th>
+                <th class="py-2 pe-3 font-medium text-start"><%= t("zakat.profiles.edit.col_karat") %></th>
+                <th class="py-2 pe-3 font-medium text-start"><%= t("zakat.profiles.edit.col_installment") %></th>
+                <th class="py-2 pe-3 font-medium text-start"><%= t("zakat.profiles.edit.col_trader") %></th>
+                <th class="py-2 font-medium text-start"><%= t("zakat.profiles.edit.col_minor") %></th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-subdued">
+              <% @accounts.each do |account| %>
+                <% setting = @settings.fetch(account) %>
+                <% prefix = "accounts[#{account.id}]" %>
+                <tr class="align-top" data-testid="zakat-account-row-<%= account.id %>">
+                  <td class="py-3 pe-3 min-w-40">
+                    <p class="text-primary font-medium"><%= account.name %></p>
+                    <p class="text-xs text-secondary"><%= account.accountable.class.singular_display_name %> · <%= account.currency %></p>
+                    <% if setting.inferred? %>
+                      <%= render DS::Pill.new(label: t("zakat.profiles.edit.inferred"), tone: :gray) %>
+                    <% end %>
+                    <% if setting.errors.any? %>
+                      <p class="text-xs text-destructive mt-1"><%= setting.errors.full_messages.to_sentence %></p>
+                    <% end %>
+                  </td>
+                  <td class="py-3 pe-3 min-w-56">
+                    <%= select_tag "#{prefix}[category]", options_for_select(zakat_category_options(account), setting.category),
+                          class: "form-field__input", aria: { label: t("zakat.profiles.edit.col_category") } %>
+                    <p class="text-xs text-secondary mt-1"><%= t("zakat.categories.#{setting.category}.hint") %></p>
+                  </td>
+                  <td class="py-3 pe-3 w-24">
+                    <%= number_field_tag "#{prefix}[ownership_percent]", (setting.ownership_share.to_d * 100).round(2).to_s("F").sub(/\.0\z/, ""),
+                          min: 0, max: 100, step: "0.01", class: "form-field__input", aria: { label: t("zakat.profiles.edit.col_share") } %>
+                  </td>
+                  <td class="py-3 pe-3 w-24">
+                    <% if account.asset? %>
+                      <%= number_field_tag "#{prefix}[zakatable_percent]", setting.zakatable_ratio && (setting.zakatable_ratio.to_d * 100).round(2).to_s("F").sub(/\.0\z/, ""),
+                            min: 0, max: 100, step: "0.01", placeholder: "25", class: "form-field__input", aria: { label: t("zakat.profiles.edit.col_ratio") } %>
+                    <% end %>
+                  </td>
+                  <td class="py-3 pe-3 w-28">
+                    <% if account.asset? %>
+                      <%= number_field_tag "#{prefix}[metal_grams]", setting.metal_grams&.to_s("F"), min: 0, step: "0.001",
+                            class: "form-field__input", aria: { label: t("zakat.profiles.edit.col_grams") } %>
+                    <% end %>
+                  </td>
+                  <td class="py-3 pe-3 w-20">
+                    <% if account.asset? %>
+                      <%= number_field_tag "#{prefix}[karat]", setting.karat, min: 1, max: 24, step: 1, placeholder: "24",
+                            class: "form-field__input", aria: { label: t("zakat.profiles.edit.col_karat") } %>
+                    <% end %>
+                  </td>
+                  <td class="py-3 pe-3 w-32">
+                    <% if account.liability? %>
+                      <%= number_field_tag "#{prefix}[monthly_installment]", setting.monthly_installment&.to_s("F"), min: 0, step: "0.01",
+                            class: "form-field__input", aria: { label: t("zakat.profiles.edit.col_installment") } %>
+                    <% end %>
+                  </td>
+                  <td class="py-3 pe-3 min-w-36">
+                    <% if account.asset? %>
+                      <%= select_tag "#{prefix}[trader_type]",
+                            options_for_select([ [ t("zakat.profiles.edit.trader_none"), "" ],
+                                                 [ t("zakat.profiles.edit.trader_managing"), "managing" ],
+                                                 [ t("zakat.profiles.edit.trader_hoarding"), "hoarding" ] ], setting.trader_type),
+                            class: "form-field__input", aria: { label: t("zakat.profiles.edit.col_trader") } %>
+                    <% end %>
+                  </td>
+                  <td class="py-3">
+                    <% if account.asset? %>
+                      <%= hidden_field_tag "#{prefix}[held_for_minor]", "0", id: nil %>
+                      <%= check_box_tag "#{prefix}[held_for_minor]", "1", setting.held_for_minor, class: "checkbox checkbox--light", aria: { label: t("zakat.profiles.edit.col_minor") } %>
+                    <% end %>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      <% end %>
+    </section>
+
+    <div class="max-w-xs">
+      <%= f.submit t("zakat.profiles.edit.save") %>
+    </div>
+  <% end %>
+
+  <%= render "zakat/profiles/metal_prices", profile: profile %>
+</div>

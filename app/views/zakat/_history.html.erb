@@ -1,0 +1,32 @@
+<%# The hawl as it actually ran: when it began, broke or completed. This is
+    the part that answers "why did my hawl restart?". %>
+<section class="bg-container rounded-xl shadow-border-xs p-5 space-y-3" data-testid="zakat-history">
+  <h2 class="font-medium text-primary"><%= t("zakat.show.history_title") %></h2>
+
+  <% if report.events.empty? %>
+    <p class="text-sm text-secondary"><%= t("zakat.show.history_empty") %></p>
+  <% else %>
+    <ol class="space-y-3">
+      <% report.events.each do |event| %>
+        <% icon_name = { started: "calendar", broken: "x-circle", completed: "check-circle", lapsed: "minus-circle" }.fetch(event.kind) %>
+        <li class="flex items-start gap-3" data-testid="zakat-event-<%= event.kind %>">
+          <%= icon(icon_name, class: event.kind == :broken ? "text-destructive" : "text-secondary") %>
+          <div class="min-w-0">
+            <p class="text-sm text-primary"><%= t("zakat.show.event_#{event.kind}") %></p>
+            <p class="text-xs text-secondary"><%= zakat_dual_date(event.date) %></p>
+            <% if event.kind == :completed %>
+              <p class="text-xs text-secondary tabular-nums privacy-sensitive"><%= t("zakat.show.col_due") %>: <%= zakat_money(event.amount, currency) %></p>
+            <% elsif event.amount && event.nisab %>
+              <p class="text-xs text-secondary tabular-nums privacy-sensitive">
+                <%= zakat_money(event.amount, currency) %> &lt; <%= zakat_money(event.nisab, currency) %>
+              </p>
+            <% end %>
+            <% unless event.pool == :all %>
+              <p class="text-xs text-secondary"><%= t("zakat.show.pool", pool: zakat_pool_label(event.pool)) %></p>
+            <% end %>
+          </div>
+        </li>
+      <% end %>
+    </ol>
+  <% end %>
+</section>

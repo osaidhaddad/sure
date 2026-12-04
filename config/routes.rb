@@ -515,6 +515,19 @@ Rails.application.routes.draw do
     end
   end
 
+  # Zakat: the report (/zakat) and the screens that feed it. Everything is
+  # scoped to Current.user, since zakat is an individual obligation.
+  resource :zakat, only: :show, controller: "zakat"
+  namespace :zakat do
+    resource :profile, only: %i[create edit update] do
+      patch :apply_preset
+    end
+    resources :metal_prices, only: %i[create destroy] do
+      post :fetch, on: :collection
+    end
+    resources :payments, only: %i[create destroy]
+  end
+
   resources :goals do
     member do
       patch :pause
