@@ -159,8 +159,9 @@ Entries, imports ─▶ Sure's sync ─▶ balances (one row per account per day
 3. **Hawl.** `Zakat::HawlTracker` walks each pool's days: a hawl starts on
    the first day at or above the nisab and completes on the same Hijri date
    a year later. Under "every day", one day below the nisab breaks it; under
-   "first and last day" only losing everything breaks it, and ending below
-   the nisab means nothing is due.
+   "first and last day" only losing everything breaks it (the assets
+   themselves: a debt that outweighs them for a while does not), and ending
+   below the nisab means nothing is due.
 4. **Amount.** On completion the zakat is the rate times the wealth on the
    last day, or times the lowest wealth of the year under the strict
    acquisition rule.
@@ -209,6 +210,10 @@ Migration: `db/migrate/20261204130000_create_zakat_tables.rb`.
   The latest price on or before a day is used; before the first price, the
   earliest one. Without any price the nisab is unknown and the report asks
   for prices instead of guessing.
+- Under the Hanafi reading of the hawl, a debt that outweighs the assets
+  in the middle of the year does not break the hawl as long as the assets
+  themselves remain; only their loss does. Debts are applied in full on the
+  anniversary.
 - Gold with no karat entered is treated as 24 karat.
 - A missing exchange rate leaves the account out of the total and shows a
   warning; it is never counted at a rate of 1.

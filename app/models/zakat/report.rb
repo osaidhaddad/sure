@@ -41,7 +41,7 @@ class Zakat::Report
   def pools
     @pools ||= engine.pool_names.map do |pool|
       points = days.map do |day|
-        Zakat::HawlTracker::Point.new(date: day.date, wealth: day.pools[pool][:wealth], nisab: day.pools[pool][:nisab])
+        Zakat::HawlTracker::Point.new(date: day.date, wealth: day.pools[pool][:wealth], nisab: day.pools[pool][:nisab], gross: day.pools[pool][:gross])
       end
       tracker = Zakat::HawlTracker.new(
         points: points, mode: profile.hawl_mode, acquisition: profile.acquisition_mode,

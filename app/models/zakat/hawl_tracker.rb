@@ -21,7 +21,14 @@
 # Pure Ruby on purpose: it takes plain dates and decimals, so its rules can
 # be tested without a database.
 class Zakat::HawlTracker
-  Point = Data.define(:date, :wealth, :nisab) do
+  # +wealth+ is zakatable wealth net of deductible debts; +gross+ is before
+  # debts. The Hanafi hawl only breaks when the wealth itself is gone, not
+  # when a debt outweighs it for a while, so that test reads +gross+.
+  Point = Data.define(:date, :wealth, :nisab, :gross) do
+    def initialize(date:, wealth:, nisab:, gross: nil)
+      super(date: date, wealth: wealth, nisab: nisab, gross: gross || wealth)
+    end
+
     def at_or_above_nisab?
       !nisab.nil? && wealth >= nisab
     end
@@ -98,7 +105,7 @@ class Zakat::HawlTracker
       if mode == :continuous
         !point.at_or_above_nisab?
       else
-        point.wealth <= 0
+        point.gross <= 0
       end
     end
 

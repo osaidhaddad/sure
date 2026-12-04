@@ -48,6 +48,16 @@ class Zakat::HawlTrackerTest < ActiveSupport::TestCase
     assert_empty tracker.completed
   end
 
+  test "a debt outweighing the assets for a while does not break the Hanafi hawl" do
+    points = (0..360).map do |day|
+      net = day == 100 ? 0 : 10_000
+      Zakat::HawlTracker::Point.new(date: START + day, wealth: BigDecimal(net.to_s), nisab: NISAB, gross: BigDecimal("30000"))
+    end
+    tracker = Zakat::HawlTracker.new(points: points, mode: :endpoints, acquisition: :anniversary, rate: "0.025", end_for: YEAR)
+
+    assert tracker.completed.any?
+  end
+
   test "below the nisab on the anniversary means nothing is due under the Hanafi view" do
     tracker = tracker_for(days: 360, mode: :endpoints) { |day| day >= 350 ? 2_000 : 10_000 }
 
