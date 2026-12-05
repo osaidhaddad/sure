@@ -1,0 +1,64 @@
+<% if report.due_hawls.any? %>
+  <section class="bg-container rounded-xl shadow-border-xs p-5 space-y-4" data-testid="zakat-due">
+    <h2 class="font-medium text-primary"><%= t("zakat.show.due_title") %></h2>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-xs uppercase text-secondary border-b border-primary">
+            <th class="py-2 pe-3 font-medium text-start"><%= t("zakat.show.col_hawl_end") %></th>
+            <th class="py-2 pe-3 font-medium text-end"><%= t("zakat.show.col_due") %></th>
+            <th class="py-2 pe-3 font-medium text-end"><%= t("zakat.show.col_paid") %></th>
+            <th class="py-2 pe-3 font-medium text-end"><%= t("zakat.show.col_outstanding") %></th>
+            <th class="py-2"></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-subdued">
+          <% report.due_hawls.each do |due| %>
+            <tr>
+              <td class="py-3 pe-3 align-top">
+                <p class="text-primary"><%= zakat_dual_date(due.hawl.end_on) %></p>
+                <% unless due.pool == :all %>
+                  <p class="text-xs text-secondary"><%= t("zakat.show.pool", pool: zakat_pool_label(due.pool)) %></p>
+                <% end %>
+              </td>
+              <td class="py-3 pe-3 align-top text-end tabular-nums privacy-sensitive"><%= zakat_money(due.hawl.zakat, currency) %></td>
+              <td class="py-3 pe-3 align-top text-end tabular-nums privacy-sensitive"><%= zakat_money(due.paid, currency) %></td>
+              <td class="py-3 pe-3 align-top text-end tabular-nums privacy-sensitive"><%= zakat_money(due.outstanding, currency) %></td>
+              <td class="py-3 align-top text-end">
+                <% if due.settled? %>
+                  <%= render DS::Pill.new(label: t("zakat.show.settled"), tone: :green) %>
+                <% else %>
+                  <%= form_with model: ZakatPayment.new, url: zakat_payments_path, class: "flex items-center justify-end gap-2" do |f| %>
+                    <%= f.hidden_field :hawl_end_on, value: due.hawl.end_on %>
+                    <%= f.hidden_field :paid_on, value: Date.current %>
+                    <%= f.number_field :amount, value: due.outstanding.round(2), step: "0.01", min: "0.01", class: "form-field__input w-28 text-end", aria: { label: t("zakat.show.col_paid") } %>
+                    <%= render DS::Button.new(text: t("zakat.show.record_payment"), variant: :outline, size: :sm, type: "submit") %>
+                  <% end %>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+
+    <% payments = Current.user.zakat_payments.reverse_chronological.limit(10) %>
+    <% if payments.any? %>
+      <div>
+        <h3 class="text-sm font-medium text-primary mb-2"><%= t("zakat.show.payments_title") %></h3>
+        <ul class="divide-y divide-subdued text-sm">
+          <% payments.each do |payment| %>
+            <li class="py-2 flex items-center justify-between gap-3">
+              <span class="text-secondary"><%= zakat_dual_date(payment.paid_on) %></span>
+              <span class="flex items-center gap-3">
+                <span class="tabular-nums text-primary privacy-sensitive"><%= payment.amount_money.format %></span>
+                <%= render DS::Button.new(text: t("zakat.show.remove"), variant: :ghost, size: :sm, href: zakat_payment_path(payment), method: :delete) %>
+              </span>
+            </li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+  </section>
+<% end %>

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -3172,6 +3172,87 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_120000) do
     t.index ["status"], name: "index_wise_items_on_status"
   end
 
+  create_table "zakat_account_settings", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "account_id", null: false
+    t.string "category", null: false
+    t.datetime "created_at", null: false
+    t.boolean "held_for_minor", default: false, null: false
+    t.integer "karat"
+    t.decimal "metal_grams", precision: 14, scale: 4
+    t.decimal "monthly_installment", precision: 19, scale: 4
+    t.decimal "ownership_share", precision: 5, scale: 4, default: "1.0", null: false
+    t.string "trader_type"
+    t.datetime "updated_at", null: false
+    t.decimal "zakatable_ratio", precision: 5, scale: 4
+    t.index ["account_id"], name: "index_zakat_account_settings_on_account_id", unique: true
+    t.check_constraint "karat IS NULL OR karat >= 1 AND karat <= 24", name: "zakat_account_settings_karat_range"
+    t.check_constraint "metal_grams IS NULL OR metal_grams >= 0::numeric", name: "zakat_account_settings_grams_non_negative"
+    t.check_constraint "monthly_installment IS NULL OR monthly_installment >= 0::numeric", name: "zakat_account_settings_installment_non_negative"
+    t.check_constraint "ownership_share >= 0::numeric AND ownership_share <= 1::numeric", name: "zakat_account_settings_share_range"
+    t.check_constraint "trader_type IS NULL OR (trader_type::text = ANY (ARRAY['managing'::character varying, 'hoarding'::character varying]::text[]))", name: "zakat_account_settings_trader_type_known"
+    t.check_constraint "zakatable_ratio IS NULL OR zakatable_ratio >= 0::numeric AND zakatable_ratio <= 1::numeric", name: "zakat_account_settings_ratio_range"
+  end
+
+  create_table "zakat_metal_prices", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "currency", null: false
+    t.date "date", null: false
+    t.uuid "family_id", null: false
+    t.string "metal", null: false
+    t.decimal "price_per_gram", precision: 19, scale: 6, null: false
+    t.string "source", default: "manual", null: false
+    t.datetime "updated_at", null: false
+    t.index ["family_id", "metal", "currency", "date"], name: "index_zakat_metal_prices_unique_day", unique: true
+    t.index ["family_id"], name: "index_zakat_metal_prices_on_family_id"
+    t.check_constraint "metal::text = ANY (ARRAY['gold'::character varying, 'silver'::character varying]::text[])", name: "zakat_metal_prices_metal_known"
+    t.check_constraint "price_per_gram > 0::numeric", name: "zakat_metal_prices_price_positive"
+    t.check_constraint "source::text = ANY (ARRAY['manual'::character varying, 'provider'::character varying]::text[])", name: "zakat_metal_prices_source_known"
+  end
+
+  create_table "zakat_payments", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.decimal "amount", precision: 19, scale: 4, null: false
+    t.datetime "created_at", null: false
+    t.string "currency", null: false
+    t.date "hawl_end_on"
+    t.text "notes"
+    t.date "paid_on", null: false
+    t.datetime "updated_at", null: false
+    t.uuid "user_id", null: false
+    t.index ["user_id", "paid_on"], name: "index_zakat_payments_on_user_id_and_paid_on"
+    t.index ["user_id"], name: "index_zakat_payments_on_user_id"
+    t.check_constraint "amount > 0::numeric", name: "zakat_payments_amount_positive"
+  end
+
+  create_table "zakat_profiles", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "acquisition_mode", default: "anniversary", null: false
+    t.boolean "combine_gold_silver", default: true, null: false
+    t.datetime "created_at", null: false
+    t.string "currency", null: false
+    t.string "debt_policy", default: "twelve_months", null: false
+    t.string "hawl_mode", default: "continuous", null: false
+    t.string "hoarded_trade_policy", default: "annual", null: false
+    t.boolean "jewelry_zakatable", default: false, null: false
+    t.boolean "minors_exempt", default: false, null: false
+    t.string "nisab_basis", default: "gold", null: false
+    t.decimal "nisab_gold_grams", precision: 10, scale: 4, default: "85.0", null: false
+    t.decimal "nisab_silver_grams", precision: 10, scale: 4, default: "595.0", null: false
+    t.string "preset", default: "aaoifi", null: false
+    t.string "receivables_policy", default: "annual", null: false
+    t.datetime "updated_at", null: false
+    t.uuid "user_id", null: false
+    t.string "year_type", default: "lunar", null: false
+    t.index ["user_id"], name: "index_zakat_profiles_on_user_id", unique: true
+    t.check_constraint "acquisition_mode::text = ANY (ARRAY['anniversary'::character varying, 'strict'::character varying]::text[])", name: "zakat_profiles_acquisition_mode_known"
+    t.check_constraint "debt_policy::text = ANY (ARRAY['all'::character varying, 'cash_only'::character varying, 'twelve_months'::character varying, 'due_only'::character varying, 'none'::character varying]::text[])", name: "zakat_profiles_debt_policy_known"
+    t.check_constraint "hawl_mode::text = ANY (ARRAY['continuous'::character varying, 'endpoints'::character varying]::text[])", name: "zakat_profiles_hawl_mode_known"
+    t.check_constraint "hoarded_trade_policy::text = ANY (ARRAY['annual'::character varying, 'on_sale'::character varying]::text[])", name: "zakat_profiles_hoarded_trade_policy_known"
+    t.check_constraint "nisab_basis::text = ANY (ARRAY['gold'::character varying, 'silver'::character varying, 'lower'::character varying]::text[])", name: "zakat_profiles_nisab_basis_known"
+    t.check_constraint "nisab_gold_grams > 0::numeric AND nisab_silver_grams > 0::numeric", name: "zakat_profiles_nisab_grams_positive"
+    t.check_constraint "preset::text = ANY (ARRAY['hanafi'::character varying, 'maliki'::character varying, 'shafii'::character varying, 'hanbali'::character varying, 'aaoifi'::character varying, 'custom'::character varying]::text[])", name: "zakat_profiles_preset_known"
+    t.check_constraint "receivables_policy::text = ANY (ARRAY['annual'::character varying, 'on_receipt'::character varying]::text[])", name: "zakat_profiles_receivables_policy_known"
+    t.check_constraint "year_type::text = ANY (ARRAY['lunar'::character varying, 'solar'::character varying]::text[])", name: "zakat_profiles_year_type_known"
+  end
+
   add_foreign_key "account_providers", "accounts", on_delete: :cascade
   add_foreign_key "account_shares", "accounts"
   add_foreign_key "account_shares", "users"
@@ -3385,4 +3466,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_120000) do
   add_foreign_key "weekly_cleanup_runs", "users", on_delete: :cascade
   add_foreign_key "wise_accounts", "wise_items", on_delete: :cascade
   add_foreign_key "wise_items", "families"
+  add_foreign_key "zakat_account_settings", "accounts", on_delete: :cascade
+  add_foreign_key "zakat_metal_prices", "families", on_delete: :cascade
+  add_foreign_key "zakat_payments", "users", on_delete: :cascade
+  add_foreign_key "zakat_profiles", "users"
 end

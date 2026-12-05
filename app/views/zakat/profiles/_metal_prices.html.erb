@@ -1,0 +1,33 @@
+<% prices = Current.family.zakat_metal_prices.where(currency: profile.currency).order(date: :desc, metal: :asc).limit(20) %>
+<section class="bg-container rounded-xl shadow-border-xs p-5 space-y-4" data-testid="zakat-metal-prices">
+  <div class="flex flex-wrap items-start justify-between gap-3">
+    <div>
+      <h2 class="font-medium text-primary"><%= t("zakat.profiles.edit.prices_title") %></h2>
+      <p class="text-sm text-secondary"><%= t("zakat.profiles.edit.prices_hint", currency: profile.currency) %></p>
+    </div>
+    <%= render DS::Button.new(text: t("zakat.profiles.edit.fetch"), variant: :outline, size: :sm, icon: "refresh-cw", href: fetch_zakat_metal_prices_path) %>
+  </div>
+
+  <%= styled_form_with model: ZakatMetalPrice.new(date: Date.current), url: zakat_metal_prices_path, class: "grid grid-cols-1 @2xl:grid-cols-4 gap-3 items-end" do |f| %>
+    <%= f.select :metal, [ [ t("zakat.profiles.edit.gold"), "gold" ], [ t("zakat.profiles.edit.silver"), "silver" ] ], { label: t("zakat.profiles.edit.metal") } %>
+    <%= f.date_field :date, label: t("zakat.profiles.edit.date"), max: Date.current %>
+    <%= f.number_field :price_per_gram, label: t("zakat.profiles.edit.price_per_gram"), step: "0.000001", min: "0.000001", required: true %>
+    <%= f.submit t("zakat.profiles.edit.add_price") %>
+  <% end %>
+
+  <% if prices.empty? %>
+    <p class="text-sm text-secondary"><%= t("zakat.profiles.edit.no_prices") %></p>
+  <% else %>
+    <ul class="divide-y divide-subdued text-sm">
+      <% prices.each do |price| %>
+        <li class="py-2 flex items-center justify-between gap-3">
+          <span class="text-primary"><%= t("zakat.profiles.edit.#{price.metal}") %> · <%= zakat_dual_date(price.date) %></span>
+          <span class="flex items-center gap-3">
+            <span class="tabular-nums text-primary"><%= Money.new(price.price_per_gram, price.currency).format %></span>
+            <%= render DS::Button.new(text: t("zakat.profiles.edit.remove"), variant: :ghost, size: :sm, href: zakat_metal_price_path(price), method: :delete) %>
+          </span>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</section>

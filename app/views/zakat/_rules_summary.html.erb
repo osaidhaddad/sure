@@ -1,0 +1,15 @@
+<section class="bg-container rounded-xl shadow-border-xs p-5 space-y-3" data-testid="zakat-rules">
+  <h2 class="font-medium text-primary"><%= t("zakat.show.rules_title") %></h2>
+  <dl class="grid grid-cols-1 @2xl:grid-cols-2 gap-x-6 gap-y-3 text-sm">
+    <% zakat_rule_summary(profile).each do |attribute, value, source_key| %>
+      <% source = Zakat::Rules.source(source_key) %>
+      <div>
+        <dt class="text-xs text-secondary"><%= t("zakat.fields.#{attribute}") %></dt>
+        <dd class="text-primary">
+          <%= zakat_option_label(attribute, value) %>
+          <%= link_to source[:title], source[:url], target: "_blank", rel: "noopener", class: "block text-xs text-secondary underline" %>
+        </dd>
+      </div>
+    <% end %>
+  </dl>
+</section>

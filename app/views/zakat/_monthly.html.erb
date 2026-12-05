@@ -1,0 +1,35 @@
+<section class="bg-container rounded-xl shadow-border-xs p-5 space-y-3" data-testid="zakat-monthly">
+  <div>
+    <h2 class="font-medium text-primary"><%= t("zakat.show.monthly_title") %></h2>
+    <p class="text-sm text-secondary"><%= t("zakat.show.monthly_hint") %></p>
+  </div>
+
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="text-xs uppercase text-secondary border-b border-primary">
+          <th class="py-2 pe-3 font-medium text-start"><%= t("zakat.show.col_month") %></th>
+          <th class="py-2 pe-3 font-medium text-end"><%= t("zakat.show.col_wealth") %></th>
+          <th class="py-2 pe-3 font-medium text-end"><%= t("zakat.show.col_nisab") %></th>
+          <th class="py-2 font-medium text-end"><%= t("zakat.show.col_set_aside") %></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-subdued">
+        <% report.monthly.reverse_each do |month| %>
+          <tr>
+            <td class="py-2 pe-3 text-primary"><%= format_date(month.month_end) %></td>
+            <td class="py-2 pe-3 text-end tabular-nums privacy-sensitive"><%= zakat_money(month.wealth, currency) %></td>
+            <td class="py-2 pe-3 text-end tabular-nums privacy-sensitive"><%= month.nisab ? zakat_money(month.nisab, currency) : "—" %></td>
+            <td class="py-2 text-end tabular-nums privacy-sensitive">
+              <% if month.above_nisab %>
+                <span class="text-primary font-medium"><%= zakat_money(month.set_aside, currency) %></span>
+              <% else %>
+                <span class="text-secondary"><%= t("zakat.show.below") %></span>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>

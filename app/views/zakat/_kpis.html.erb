@@ -1,0 +1,40 @@
+<% current = report.current_hawls.min_by(&:end_on) %>
+<% nisab = report.nisab_today %>
+<section class="grid grid-cols-1 @3xl:grid-cols-3 gap-3" data-testid="zakat-kpis">
+  <div class="bg-container rounded-xl shadow-border-xs px-5 py-5">
+    <% if report.outstanding.positive? %>
+      <p class="text-xs font-medium uppercase tracking-wide text-secondary"><%= t("zakat.show.due_now") %></p>
+      <p class="text-3xl font-medium text-primary tabular-nums mt-2 privacy-sensitive" data-testid="zakat-due-amount"><%= zakat_money(report.outstanding, currency) %></p>
+      <p class="text-xs text-secondary mt-1"><%= t("zakat.show.due_now_hint") %></p>
+    <% else %>
+      <p class="text-xs font-medium uppercase tracking-wide text-secondary"><%= t("zakat.show.projected") %></p>
+      <p class="text-3xl font-medium text-primary tabular-nums mt-2 privacy-sensitive" data-testid="zakat-projected-amount"><%= zakat_money(report.projected_zakat, currency) %></p>
+      <p class="text-xs text-secondary mt-1"><%= zakat_projected_hint(@profile) %></p>
+    <% end %>
+  </div>
+
+  <div class="bg-container rounded-xl shadow-border-xs px-5 py-5 flex items-center gap-4">
+    <% if current %>
+      <%= render DS::ProgressRing.new(percent: zakat_hawl_progress(current, report.as_of), size: 64, tone: :success) %>
+      <div class="min-w-0">
+        <p class="text-xs font-medium uppercase tracking-wide text-secondary"><%= t("zakat.show.hawl") %></p>
+        <p class="text-sm text-primary mt-1"><%= t("zakat.show.hawl_started") %>: <%= zakat_dual_date(current.start_on) %></p>
+        <p class="text-sm text-primary"><%= t("zakat.show.hawl_ends") %>: <%= zakat_dual_date(current.end_on) %></p>
+        <p class="text-xs text-secondary mt-1"><%= t("zakat.show.days_left", count: [ (current.end_on - report.as_of).to_i, 0 ].max) %></p>
+      </div>
+    <% else %>
+      <div>
+        <p class="text-xs font-medium uppercase tracking-wide text-secondary"><%= t("zakat.show.hawl") %></p>
+        <p class="text-sm text-primary mt-2"><%= t("zakat.show.hawl_none") %></p>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="bg-container rounded-xl shadow-border-xs px-5 py-5">
+    <p class="text-xs font-medium uppercase tracking-wide text-secondary"><%= t("zakat.show.wealth") %></p>
+    <p class="text-3xl font-medium text-primary tabular-nums mt-2 privacy-sensitive"><%= zakat_money(report.wealth_today, currency) %></p>
+    <p class="text-xs text-secondary mt-1 privacy-sensitive">
+      <%= nisab ? t("zakat.show.nisab", amount: zakat_money(nisab, currency)) : t("zakat.show.nisab_unknown") %>
+    </p>
+  </div>
+</section>
