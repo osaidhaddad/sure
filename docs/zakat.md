@@ -265,6 +265,14 @@ Migration: `db/migrate/20261204130000_create_zakat_tables.rb`.
   recorded in another currency are not converted.
 - While Sure is re-syncing balances after an edit or import the report says
   so, since its figures are about to change.
+- Combined gold, silver and money are added by value in the profile's
+  currency, as Abu Hanifa held. The Maliki and Hanbali schools and Abu
+  Hanifa's two companions combine gold and silver by proportion of each
+  one's nisab instead. The two methods give different answers only when a
+  user holds both gold and silver and each is below its own nisab.
+- Questions of intent are left to the user: reducing wealth below the nisab
+  to avoid zakat (which the Maliki and Hanbali schools say does not remove
+  it), and whether wealth lost after zakat fell due was lost through delay.
 
 ## Sources
 
@@ -294,6 +302,12 @@ Migration: `db/migrate/20261204130000_create_zakat_tables.rb`.
   hawl), 201807 (combining gold, silver and money), 505892 (digital
   currencies), 75307 (minors), 252545 (pension funds):
   https://islamqa.info/ar/answers/59866
+- Dorar al-Saniyyah, combining gold and silver for the nisab (by value or
+  by proportion): https://dorar.net/feqhia/2155
+- Ibn Abidin, Radd al-Muhtar, the Hanafi example of combining by value:
+  https://shamela.ws/book/21613/959
+- Dorar al-Saniyyah, wealth lost after zakat fell due:
+  https://dorar.net/feqhia/2434
 - Shamela, the schools on wealth acquired during the hawl:
   https://shamela.ws/book/9849/552
 - National Zakat Foundation, deductible liabilities: https://nzf.org.uk/?p=8050
