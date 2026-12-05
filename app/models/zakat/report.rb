@@ -12,7 +12,7 @@ class Zakat::Report
 
   attr_reader :profile, :as_of, :start_date, :accounts, :engine
 
-  def initialize(profile:, as_of:, start_date:, accounts:, engine:, payments:, metal_prices_known:)
+  def initialize(profile:, as_of:, start_date:, accounts:, engine:, payments:, metal_prices_known:, history_truncated: false, syncing: false)
     @profile = profile
     @as_of = as_of
     @start_date = start_date
@@ -20,6 +20,12 @@ class Zakat::Report
     @engine = engine
     @payments = payments
     @metal_prices_known = metal_prices_known
+    @history_truncated = history_truncated
+    @syncing = syncing
+  end
+
+  def syncing?
+    @syncing
   end
 
   def currency
@@ -56,15 +62,18 @@ class Zakat::Report
   end
 
   # Completed hawls, newest first, with what has been recorded as paid.
+  # Payments are recorded against a completion date; when several pools
+  # complete on the same day, the amount paid is shared out across them in
+  # turn so no payment counts twice.
   def due_hawls
     @due_hawls ||= begin
-      paid_by_end = @payments.group_by(&:hawl_end_on).transform_values { |rows| rows.sum(&:amount) }
-      pools.flat_map do |pool|
-        pool.hawls.select(&:completed?).map do |hawl|
-          paid = paid_by_end.fetch(hawl.end_on, 0).to_d
-          DueHawl.new(pool: pool.pool, hawl: hawl, paid: paid, outstanding: [ hawl.zakat - paid, 0 ].max)
-        end
-      end.sort_by { |due| due.hawl.end_on }.reverse
+      unallocated = @payments.group_by(&:hawl_end_on).transform_values { |rows| rows.sum(&:amount).to_d }
+      completed = pools.flat_map { |pool| pool.hawls.select(&:completed?).map { |hawl| [ pool.pool, hawl ] } }
+      completed.sort_by { |_, hawl| hawl.end_on }.map do |pool, hawl|
+        paid = [ unallocated.fetch(hawl.end_on, 0.to_d), hawl.zakat ].min
+        unallocated[hawl.end_on] = unallocated.fetch(hawl.end_on, 0.to_d) - paid
+        DueHawl.new(pool: pool, hawl: hawl, paid: paid, outstanding: [ hawl.zakat - paid, 0 ].max)
+      end.reverse
     end
   end
 
@@ -92,8 +101,11 @@ class Zakat::Report
     :below_nisab
   end
 
+  # Today's working. A closed account is kept in the history but left out
+  # of today's rows once it holds nothing.
   def items_today
-    today.items
+    closed = accounts.select { |account| account.status == "disabled" }.map(&:id)
+    today.items.reject { |item| closed.include?(item.holding_id) && item.native_value.to_d.zero? }
   end
 
   def assets_today
@@ -109,6 +121,7 @@ class Zakat::Report
       list = items_today.filter_map { |item| [ item.warning, item.name ] if item.warning }
       list << [ :metal_price_missing, nil ] unless @metal_prices_known
       list << [ :history_starts_late, nil ] if start_date > as_of - 365 && start_date < as_of
+      list << [ :history_truncated, nil ] if @history_truncated
       list.uniq
     end
   end
@@ -125,10 +138,11 @@ class Zakat::Report
         next if day.nil?
 
         nisab = day.pools[engine.pool_names.first][:nisab]
-        wealth = day.total_wealth
-        above = engine.pool_names.any? { |pool| (n = day.pools[pool][:nisab]) && day.pools[pool][:wealth] >= n }
-        Month.new(month_end: date, wealth: wealth, nisab: nisab, above_nisab: above,
-                  set_aside: above ? (wealth * profile.rate / 12).round(2) : 0.to_d)
+        # Only pools that reach their own nisab carry zakat.
+        due_pools = engine.pool_names.select { |pool| (n = day.pools[pool][:nisab]) && day.pools[pool][:wealth] >= n }
+        due_wealth = due_pools.sum { |pool| day.pools[pool][:wealth] }.to_d
+        Month.new(month_end: date, wealth: day.total_wealth, nisab: nisab, above_nisab: due_pools.any?,
+                  set_aside: (due_wealth * profile.rate / 12).round(2))
       end
     end
   end

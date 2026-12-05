@@ -24,26 +24,37 @@ class Zakat::Calculator
       accounts: accounts,
       engine: engine,
       payments: user.zakat_payments.where(currency: profile.currency).to_a,
-      metal_prices_known: metal_prices_known?
+      metal_prices_known: metal_prices_known?,
+      history_truncated: history_truncated?,
+      syncing: syncing?
     )
   end
 
-  # Only accounts the user owns. Zakat falls on the owner, so a shared
-  # account is the owner's to report; ownership_share covers joint holdings.
+  # Only accounts the user owns (see Zakat::Ownership). Zakat falls on the
+  # owner, so a shared account is the owner's to report; ownership_share
+  # covers joint holdings. Closed (disabled) accounts are included: their
+  # past balances are part of the hawl even though they hold nothing today.
   def accounts
-    @accounts ||= user.family.accounts.visible
-      .where(owner_id: user.id)
+    @accounts ||= Zakat::Ownership.accounts_for(user, scope: :historical)
       .includes(:accountable, :zakat_account_setting)
       .order(:name)
       .to_a
   end
 
   def start_date
-    @start_date ||= begin
-      earliest = Balance.where(account_id: accounts.map(&:id)).minimum(:date)
-      floor = as_of - Zakat::Rules::LOOKBACK_DAYS
-      earliest.nil? ? as_of : [ earliest, floor ].max.clamp(floor, as_of)
-    end
+    @start_date ||= earliest_balance_date.nil? ? as_of : [ earliest_balance_date, lookback_floor ].max.clamp(lookback_floor, as_of)
+  end
+
+  # Records older than the lookback window exist, so the first hawl shown may
+  # have begun before the window does.
+  def history_truncated?
+    earliest_balance_date.present? && earliest_balance_date < lookback_floor
+  end
+
+  # Balances are being rebuilt after an edit or import; the report will
+  # change once that finishes.
+  def syncing?
+    user.family.syncing? || Sync.visible.where(syncable_type: "Account", syncable_id: accounts.map(&:id)).exists?
   end
 
   def engine
@@ -56,6 +67,16 @@ class Zakat::Calculator
   end
 
   private
+    def earliest_balance_date
+      return @earliest_balance_date if defined?(@earliest_balance_date)
+
+      @earliest_balance_date = Balance.where(account_id: accounts.map(&:id)).minimum(:date)
+    end
+
+    def lookback_floor
+      as_of - Zakat::Rules::LOOKBACK_DAYS
+    end
+
     def rules
       Zakat::Engine::Rules.new(
         nisab_basis: profile.nisab_basis,

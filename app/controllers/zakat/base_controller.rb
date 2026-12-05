@@ -8,12 +8,11 @@ class Zakat::BaseController < ApplicationController
       redirect_to zakat_path, alert: t("zakat.flash.setup_first") if @profile.nil?
     end
 
-    # The accounts a user reports zakat on: the ones they own. Writing a
-    # setting is limited to the same set; an owner always passes
-    # Account.writable_by, so no shared account can be reclassified by a
-    # member it was only shared with.
+    # The accounts a user reports zakat on (Zakat::Ownership). Writing a
+    # setting is limited to the same set, so no shared account can be
+    # reclassified by a member it was only shared with.
     def owned_accounts
-      Current.family.accounts.visible.where(owner_id: Current.user.id)
+      Zakat::Ownership.accounts_for(Current.user, scope: :visible)
         .includes(:accountable, :zakat_account_setting)
         .order(:name)
     end

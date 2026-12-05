@@ -49,7 +49,7 @@ en:
         hint: Counted by weight and purity when you enter them, otherwise by the account value.
       silver:
         label: Silver
-        hint: Counted by weight when you enter it, otherwise by the account value.
+        hint: Counted by the weight of pure silver when you enter it, otherwise by the account value.
       jewelry:
         label: Gold jewellery you wear
         hint: Zakatable or exempt depending on the school you follow.
@@ -166,12 +166,15 @@ en:
       debts_all: Your school deducts all debts.
       debts_cash_only: Your school deducts debts from cash, gold and silver only.
       debts_not_deducted: Your school does not deduct debts from zakatable wealth.
+      overdraft_deducted: This account is overdrawn; the overdraft is a debt and is deducted.
+      overdraft_not_deducted: This account is overdrawn; your school does not deduct debts, so it does not reduce your zakat.
     warnings:
       exchange_rate_missing: No exchange rate is stored for %{account}, so it is left out.
       metal_price_missing: Add today's gold and silver prices so the nisab can be calculated.
       metal_weight_missing: Enter the weight of %{account} to value it as gold.
       installment_missing: Enter the monthly instalment of %{account}; until then none of it is deducted.
       history_starts_late: Your records start less than a year ago, so the first hawl is measured from the first record.
+      history_truncated: Only the last three years of records are used, so the first hawl shown may have started earlier.
     statuses:
       due: Zakat is due
       in_hawl: Your hawl is running
@@ -182,6 +185,7 @@ en:
       in_hawl: Your wealth has stayed at or above the nisab since the hawl began.
       below_nisab: Your zakatable wealth is below the nisab, so no hawl is running.
       needs_metal_price: The nisab is a weight of gold or silver. Enter their prices to calculate it.
+    syncing: Your balances are being updated. The figures below will change when that finishes.
     flash:
       setup_first: Set up zakat first.
       profile_created: Zakat set up. Check how each account counts.

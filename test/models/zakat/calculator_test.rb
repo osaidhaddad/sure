@@ -108,6 +108,67 @@ class Zakat::CalculatorTest < ActiveSupport::TestCase
     assert_equal BigDecimal("50"), months.last.set_aside # 24,000 x 2.5% / 12
   end
 
+  test "a closed account still counts in the history of the hawl" do
+    old_bank = create_account("Old bank", Depository.new)
+    new_bank = create_account("New bank", Depository.new)
+    set_balance(old_bank, @today - 400, 20_000)
+    set_balance(old_bank, @today - 100, 0)
+    set_balance(new_bank, @today - 100, 20_000)
+    old_bank.update_columns(status: "disabled")
+
+    report = calculate
+
+    assert report.due_hawls.any?, "moving money between banks must not break the hawl"
+    assert_not_includes report.items_today.map(&:holding_id), old_bank.id, "an empty closed account is not listed today"
+  end
+
+  test "an account without an owner is reported by the family's default owner" do
+    orphan = create_account("Orphaned savings", Depository.new)
+    set_balance(orphan, @today - 10, 4_000)
+    orphan.update_columns(owner_id: nil)
+
+    assert_includes calculate.items_today.map(&:holding_id), orphan.id
+    assert_not Zakat::Ownership.accounts_for(users(:sso_only)).exists?(id: orphan.id)
+  end
+
+  test "one payment is not counted twice when separate pools complete the same day" do
+    @profile.update!(combine_gold_silver: false, nisab_basis: "silver")
+    savings = create_account("Savings", Depository.new)
+    gold = create_account("Gold", OtherAsset.new)
+    gold.create_zakat_account_setting!(category: "gold", metal_grams: 200)
+    set_balance(savings, @today - 400, 20_000)
+    set_balance(gold, @today - 400, 1)
+
+    report = calculate
+    completed = report.due_hawls
+    assert_equal 2, completed.map(&:pool).uniq.size
+    end_on = completed.first.hawl.end_on
+    total_due = completed.sum { |due| due.hawl.zakat }
+
+    @user.zakat_payments.create!(amount: completed.first.hawl.zakat, currency: "USD", paid_on: @today, hawl_end_on: end_on)
+
+    report = calculate
+    assert_equal total_due - completed.first.hawl.zakat, report.outstanding
+  end
+
+  test "the monthly set-aside leaves out a pool below its own nisab" do
+    @profile.update!(combine_gold_silver: false, nisab_basis: "silver")
+    savings = create_account("Savings", Depository.new)
+    gold = create_account("Gold", OtherAsset.new)
+    gold.create_zakat_account_setting!(category: "gold", metal_grams: 10) # 1,000 < 8,500 gold nisab
+    set_balance(savings, @today - 400, 12_000)
+    set_balance(gold, @today - 400, 1)
+
+    assert_equal BigDecimal("25"), calculate.monthly.last.set_aside # 12,000 x 2.5% / 12
+  end
+
+  test "records older than the lookback window are flagged" do
+    savings = create_account("Savings", Depository.new)
+    set_balance(savings, @today - (Zakat::Rules::LOOKBACK_DAYS + 30), 20_000)
+
+    assert_includes calculate.warnings.map(&:first), :history_truncated
+  end
+
   private
     def calculate
       Zakat::Calculator.new(@user.reload, as_of: @today).report

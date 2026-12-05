@@ -101,6 +101,31 @@ class Zakat::EngineTest < ActiveSupport::TestCase
     assert_equal BigDecimal("40000"), day.pools[:all][:wealth]
   end
 
+  test "an overdraft follows the debt rule instead of reducing the total" do
+    holdings = [ holding(category: "cash", value: 10_000), holding(category: "cash", value: -1_500) ]
+
+    not_deducted = engine(holdings: holdings, debt_policy: "none").day(DAY)
+    assert_equal BigDecimal("10000"), not_deducted.pools[:all][:wealth]
+    assert_equal :overdraft_not_deducted, not_deducted.items.last.rule
+
+    deducted = engine(holdings: holdings, debt_policy: "twelve_months").day(DAY)
+    assert_equal BigDecimal("8500"), deducted.pools[:all][:wealth]
+    assert_equal :overdraft_deducted, deducted.items.last.rule
+  end
+
+  test "an overdraft does not count as losing the assets under the Hanafi hawl" do
+    holdings = [ holding(category: "cash", value: 10_000), holding(category: "cash", value: -20_000) ]
+    day = engine(holdings: holdings, debt_policy: "all").day(DAY)
+
+    assert_equal BigDecimal("0"), day.pools[:all][:wealth]
+    assert_equal BigDecimal("10000"), day.pools[:all][:gross]
+  end
+
+  test "silver by weight ignores karat" do
+    silver = holding(category: "silver", value: 0, metal_grams: 1_000, karat: 18)
+    assert_equal BigDecimal("1000"), engine(holdings: [ silver ], silver: 1).day(DAY).pools[:all][:wealth]
+  end
+
   test "nisab bases" do
     rules = ->(basis) { engine(holdings: [], basis: basis, gold: 100, silver: "1.2") }
 

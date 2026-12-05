@@ -123,6 +123,10 @@ class Zakat::Engine
     end
 
     def asset_item(holding, native, converted, date)
+      # A negative asset balance (an overdraft) is money owed, so it follows
+      # the debt rule of the school instead of silently reducing the total.
+      return overdraft_item(holding, native, converted) if converted&.negative?
+
       if holding.held_for_minor && rules.minors_exempt
         return item(holding, native, converted, 0, rule: :minor_exempt, sources: %i[minors])
       end
@@ -184,7 +188,9 @@ class Zakat::Engine
           return item(holding, native, nil, zakatable ? 1 : 0, rule: rule, sources: sources, warning: :metal_price_missing)
         end
 
-        value = holding.metal_grams.to_d * holding.purity * price * holding.ownership_share.to_d
+        # Karat applies to gold; a silver weight is taken as pure silver.
+        purity = holding.category == "silver" ? 1.to_d : holding.purity
+        value = holding.metal_grams.to_d * purity * price * holding.ownership_share.to_d
         LineItem.new(
           holding_id: holding.id, name: holding.name, category: holding.category, pool: pool_for(holding.category),
           native_value: native, value: value, zakatable: zakatable ? value : 0.to_d, deduction: nil,
@@ -221,6 +227,15 @@ class Zakat::Engine
           capped = owed && [ owed, instalment * months ].min
           debt(holding, native, converted, capped, rule: :"debts_#{rules.debt_policy}", sources: sources)
         end
+      end
+    end
+
+    def overdraft_item(holding, native, converted)
+      owed = -converted
+      if rules.debt_policy == "none"
+        debt(holding, native, converted, 0, rule: :overdraft_not_deducted, sources: %i[debts])
+      else
+        debt(holding, native, converted, owed, rule: :overdraft_deducted, sources: %i[debts])
       end
     end
 

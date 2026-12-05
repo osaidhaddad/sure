@@ -195,7 +195,10 @@ Migration: `db/migrate/20261204130000_create_zakat_tables.rb`.
 - Every zakat query is scoped to `Current.user` and `Current.family`.
 - A report covers only the accounts the user owns (`accounts.owner_id`).
   Zakat is due from the owner, so an account shared with the user is left to
-  its owner; joint ownership is expressed with the ownership share.
+  its owner; joint ownership is expressed with the ownership share. An
+  account whose owner was deleted is reported by the family's default owner
+  (the user `Account#assign_default_owner` would pick), so it is never left
+  out of every report (`Zakat::Ownership`).
 - Account settings can only be written for accounts the user owns, which
   their owner can always write (`Account.writable_by`). Another member's or
   another family's account returns 404.
@@ -214,7 +217,13 @@ Migration: `db/migrate/20261204130000_create_zakat_tables.rb`.
   in the middle of the year does not break the hawl as long as the assets
   themselves remain; only their loss does. Debts are applied in full on the
   anniversary.
-- Gold with no karat entered is treated as 24 karat.
+- Gold with no karat entered is treated as 24 karat. A silver weight is
+  taken as pure silver.
+- A negative balance on an asset account (an overdraft) is money owed: it
+  is deducted only if the chosen debt rule deducts debts.
+- Closed accounts stay in the history of the hawl, so moving money from a
+  closed account to a new one does not break it; they are left out of
+  today's rows once empty.
 - A missing exchange rate leaves the account out of the total and shows a
   warning; it is never counted at a rate of 1.
 - Long-term shares count at 25% unless the user enters another percentage.
@@ -245,7 +254,17 @@ Migration: `db/migrate/20261204130000_create_zakat_tables.rb`.
 - Payments are matched to a hawl by its completion date; with separate gold,
   silver and money pools completing on the same day, one payment is shown
   against each.
-- The report looks back three years.
+- The report looks back three years; when older records exist, the report
+  says the first hawl shown may have begun earlier.
+- A debt owed to the user that is counted "when received": once received the
+  money is counted with the user's cash from then on. The Hanafi and
+  Hanbali duty to pay for the past years on receipt is not calculated.
+- A waiting trader's stock under the Maliki rule: the one year of zakat due
+  when it is sold is not calculated separately; the proceeds join the cash.
+- Payments count toward the report in the profile's currency; payments
+  recorded in another currency are not converted.
+- While Sure is re-syncing balances after an edit or import the report says
+  so, since its figures are about to change.
 
 ## Sources
 
